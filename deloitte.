@@ -1,0 +1,43 @@
+import json
+import pandas as pd
+
+# --- Sample telemetry from two different device formats ---
+data_format_A = [
+    {"device_id": "A101", "temp_c": 78.5, "pressure_bar": 5.1, "timestamp": "2025-10-16T09:00:00Z"},
+    {"device_id": "A102", "temp_c": 79.1, "pressure_bar": 5.3, "timestamp": "2025-10-16T09:01:00Z"}
+]
+
+data_format_B = [
+    {"id": "B501", "metrics": {"temperature": 77.8, "pressure": 4.9}, "time": "2025-10-16T09:00:00Z"},
+    {"id": "B502", "metrics": {"temperature": 78.2, "pressure": 5.0}, "time": "2025-10-16T09:01:00Z"}
+]
+
+# --- Convert both formats into a unified schema ---
+def normalize_format_A(record):
+    return {
+        "device_id": record["device_id"],
+        "temperature_C": record["temp_c"],
+        "pressure_bar": record["pressure_bar"],
+        "timestamp": record["timestamp"]
+    }
+
+def normalize_format_B(record):
+    return {
+        "device_id": record["id"],
+        "temperature_C": record["metrics"]["temperature"],
+        "pressure_bar": record["metrics"]["pressure"],
+        "timestamp": record["time"]
+    }
+
+# --- Normalize all data ---
+unified_data = [normalize_format_A(r) for r in data_format_A] + [normalize_format_B(r) for r in data_format_B]
+
+# --- Convert to a DataFrame for analysis ---
+df = pd.DataFrame(unified_data)
+print("Unified Telemetry Data:\n", df)
+
+# --- Save to JSON or CSV for further analysis ---
+df.to_json("unified_telemetry.json", orient="records", indent=4)
+df.to_csv("unified_telemetry.csv", index=False)
+
+print("\n✅ Data successfully unified and saved.")
